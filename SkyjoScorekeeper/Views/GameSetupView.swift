@@ -115,7 +115,7 @@ struct GameSetupView: View {
                     weight: .heavy,
                     design: .rounded
                 ))
-                .foregroundStyle(colorSchemeContrast == .increased ? Theme.brandHighContrast : Theme.brand)
+                .foregroundStyle(colorSchemeContrast == .increased ? Theme.brandTintHighContrast : Theme.brandTint)
                 .tracking(isShortHeight ? -0.8 : -1.5)
                 .onLongPressGesture(minimumDuration: 3) {
                     showEasterEgg = true
@@ -160,7 +160,7 @@ struct GameSetupView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
 
@@ -190,7 +190,7 @@ struct GameSetupView: View {
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 54)
-            .background(Color(.systemBackground))
+            .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
@@ -237,8 +237,16 @@ struct GameSetupView: View {
     private var statusText: some View {
         Text(statusNote)
             .font(.system(.footnote, design: .rounded))
-            .foregroundStyle(gameState.canStart ? Color(.systemGreen) : Color(.tertiaryLabel))
+            .foregroundStyle(statusColor)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: gameState.canStart)
+    }
+
+    private var statusColor: Color {
+        let highContrast = colorSchemeContrast == .increased
+        if gameState.canStart {
+            return highContrast ? Theme.positiveTextHighContrast : Theme.positiveText
+        }
+        return highContrast ? Theme.hintTextHighContrast : Theme.hintText
     }
 
     private var statusNote: String {
@@ -292,17 +300,30 @@ struct GameSetupView: View {
 struct PrimaryButtonStyle: ButtonStyle {
     let isEnabled: Bool
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
-        let brand = colorSchemeContrast == .increased ? Theme.brandHighContrast : Theme.brand
+        let highContrast = colorSchemeContrast == .increased
+        let isDark = colorScheme == .dark
+        let brand = highContrast ? Theme.brandHighContrast : Theme.brand
+        // On dark, a 28% fill all but vanishes: switched off reads as a dimmed
+        // label on a half-strength fill instead.
+        let disabledFill = isDark ? 0.5 : 0.28
+        let disabledLabel = isDark ? 0.5 : 1.0
         return configuration.label
             .background(
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(brand.opacity(isEnabled ? 1.0 : 0.28))
+                    .fill(brand.opacity(isEnabled ? 1.0 : disabledFill))
             )
-            .foregroundStyle(.white)
+            .overlay {
+                if isDark && highContrast {
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(Theme.brandTintHighContrast.opacity(isEnabled ? 1.0 : 0.5), lineWidth: 1.5)
+                }
+            }
+            .foregroundStyle(.white.opacity(isEnabled ? 1.0 : disabledLabel))
             .scaleEffect(configuration.isPressed && isEnabled ? 0.985 : 1.0)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.1), value: configuration.isPressed)
     }

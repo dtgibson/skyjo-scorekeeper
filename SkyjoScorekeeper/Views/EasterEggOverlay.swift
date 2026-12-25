@@ -8,12 +8,19 @@ struct EasterEggOverlay: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
             if isPresented {
                 Rectangle()
                     .fill(.ultraThinMaterial)
+                    .overlay {
+                        // The blur over a dark screen matches the card, so dim it.
+                        if colorScheme == .dark {
+                            Color.black.opacity(0.35)
+                        }
+                    }
                     .ignoresSafeArea()
                     .onTapGesture { isPresented = false }
                     .transition(.opacity)
@@ -65,10 +72,23 @@ struct EasterEggOverlay: View {
                 .padding(.vertical, 15)
                 .background(colorSchemeContrast == .increased ? Theme.brandHighContrast : Theme.brand)
                 .clipShape(RoundedRectangle(cornerRadius: 13))
+                .overlay {
+                    if colorScheme == .dark && colorSchemeContrast == .increased {
+                        RoundedRectangle(cornerRadius: 13)
+                            .strokeBorder(Theme.brandTintHighContrast, lineWidth: 1.5)
+                    }
+                }
         }
         .padding(28)
-        .background(Color(.systemBackground))
+        .background(Theme.cardRaised)
         .clipShape(RoundedRectangle(cornerRadius: 22))
+        .overlay {
+            if colorScheme == .dark {
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(Color(.separator), lineWidth: 1)
+                    .accessibilityHidden(true)
+            }
+        }
         .frame(maxWidth: Theme.contentMaxWidth)
         .padding(24)
         .shadow(color: .black.opacity(0.25), radius: 32, y: 24)

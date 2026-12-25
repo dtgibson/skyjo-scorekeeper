@@ -1,26 +1,90 @@
 import SwiftUI
 
 enum Theme {
-    static let brand = Color(red: 0.216, green: 0.188, blue: 0.639)
-    static let brandHighContrast = Color(red: 0.1647, green: 0.1412, blue: 0.4588)
+    // The brand has two roles. White sits on it: `brand`. It sits on the
+    // background (words, tints, outlines, washes): `brandTint`.
+
+    /// Fill behind white words, the same in light and dark.
+    static let brand = Color(brandIndigo)
+    /// `brand` with Increase Contrast. Darkens in light mode only: on a dark
+    /// background a darker fill would lose contrast, so it gains an outline instead.
+    static let brandHighContrast = adaptive(light: brandDeepIndigo, dark: brandIndigo)
+    /// Brand-colored words, tints, outlines and washes. #9A94FF in dark mode.
+    static let brandTint = adaptive(
+        light: brandIndigo,
+        dark: UIColor(red: 0.604, green: 0.580, blue: 1.000, alpha: 1)
+    )
+    /// `brandTint` with Increase Contrast. #C4C0FF in dark mode.
+    static let brandTintHighContrast = adaptive(
+        light: brandDeepIndigo,
+        dark: UIColor(red: 0.769, green: 0.753, blue: 1.000, alpha: 1)
+    )
+    /// Card fill. The system lifts it off the grouped background in dark mode,
+    /// and again in a sheet or with Increase Contrast.
+    static let card = Color(.secondarySystemGroupedBackground)
+    /// A card that floats over other content. The same as `card` in light mode;
+    /// one step lighter in dark, where a blur behind it can match `card`.
+    static let cardRaised = adaptive(
+        light: .secondarySystemGroupedBackground,
+        dark: .tertiarySystemGroupedBackground
+    )
+
+    /// Quiet guidance the player still has to read, such as what's missing.
+    static let hintText = Color(.label).opacity(0.6)
+    static let hintTextHighContrast = Color(.label).opacity(0.75)
+
+    // The system green and orange are too pale to read as words on a light
+    // background. These are for words and small symbols, not fills or washes.
+
+    /// Green words and symbols. #217D38 in light mode.
+    static let positiveText = adaptive(
+        light: UIColor(red: 0.129, green: 0.490, blue: 0.220, alpha: 1),
+        dark: .systemGreen
+    )
+    /// `positiveText` with Increase Contrast. #175928 in light mode.
+    static let positiveTextHighContrast = adaptive(
+        light: UIColor(red: 0.090, green: 0.349, blue: 0.157, alpha: 1),
+        dark: .systemGreen
+    )
+    /// Amber words and numbers. #BC5800 in light mode.
+    static let cautionText = adaptive(
+        light: UIColor(red: 0.737, green: 0.345, blue: 0.000, alpha: 1),
+        dark: .systemOrange
+    )
+    /// `cautionText` with Increase Contrast. #8F4300 in light mode.
+    static let cautionTextHighContrast = adaptive(
+        light: UIColor(red: 0.561, green: 0.263, blue: 0.000, alpha: 1),
+        dark: .systemOrange
+    )
+
+    private static let brandIndigo = UIColor(red: 0.216, green: 0.188, blue: 0.639, alpha: 1)
+    private static let brandDeepIndigo = UIColor(red: 0.1647, green: 0.1412, blue: 0.4588, alpha: 1)
+
+    private static func adaptive(light: UIColor, dark: UIColor) -> Color {
+        // Resolved here so a system color keeps its own Increase Contrast value.
+        Color(UIColor { ($0.userInterfaceStyle == .dark ? dark : light).resolvedColor(with: $0) })
+    }
+
     static let contentMaxWidth: CGFloat = 600
 
     // Okabe-Ito color-blind-safe palette. Each player position gets a unique color.
+    // These fills are the same in light and dark, so the letters on them must be too:
+    // never an adaptive color such as `.label`.
     private static let playerPalette: [(Color, Color)] = [
-        (Color(red: 0.216, green: 0.188, blue: 0.639), .white),    // Indigo (brand)
+        (brand, .white),                                           // Indigo (brand)
         (Color(red: 0.902, green: 0.624, blue: 0.000), .white),    // Orange
         (Color(red: 0.000, green: 0.620, blue: 0.451), .white),    // Teal
         (Color(red: 0.835, green: 0.369, blue: 0.000), .white),    // Vermillion
         (Color(red: 0.000, green: 0.447, blue: 0.698), .white),    // Blue
         (Color(red: 0.800, green: 0.475, blue: 0.655), .white),    // Pink-purple
-        (Color(red: 0.337, green: 0.706, blue: 0.914), Color(.label)), // Sky blue
-        (Color(red: 0.941, green: 0.894, blue: 0.259), Color(.label)), // Yellow
+        (Color(red: 0.337, green: 0.706, blue: 0.914), .black),    // Sky blue
+        (Color(red: 0.941, green: 0.894, blue: 0.259), .black),    // Yellow
     ]
 
     // Higher-contrast variants meeting WCAG AA (4.5:1) against white text.
     // Sky blue and yellow switch from dark text to white text in high-contrast mode.
     private static let playerPaletteHighContrast: [(Color, Color)] = [
-        (Color(red: 0.1647, green: 0.1412, blue: 0.4588), .white), // Indigo HC   ~11:1
+        (brandHighContrast, .white),                               // Indigo HC   ~13:1 (~10:1 in dark)
         (Color(red: 0.5412, green: 0.3843, blue: 0.000),  .white), // Orange HC   ~5.5:1
         (Color(red: 0.000,  green: 0.4784, blue: 0.3490), .white), // Teal HC     ~5.4:1
         (Color(red: 0.6902, green: 0.2941, blue: 0.000),  .white), // Vermillion HC ~5.4:1
@@ -38,6 +102,66 @@ enum Theme {
     static func playerTextColor(at index: Int, highContrast: Bool = false) -> Color {
         let palette = highContrast ? playerPaletteHighContrast : playerPalette
         return palette[index % palette.count].1
+    }
+
+    /// A player's color as a wash on the background, rather than a fill behind
+    /// their initial. For a line or a small glyph, use `playerLine`. In dark mode
+    /// it never darkens with Increase Contrast, and the indigo player gets the
+    /// lighter brand tint.
+    static func playerTint(at index: Int, highContrast: Bool = false) -> Color {
+        if index % playerPalette.count == 0 {
+            return highContrast ? brandTintHighContrast : brandTint
+        }
+        return adaptive(
+            light: UIColor(playerColor(at: index, highContrast: highContrast)),
+            dark: UIColor(playerColor(at: index))
+        )
+    }
+
+    /// A player's color as a line or small glyph on a card. Several fills are too
+    /// pale for that on white, or too dark on a dark card; every value here is 3:1
+    /// or better against the card in light, dark and Increase Contrast.
+    static func playerLine(at index: Int, highContrast: Bool = false) -> Color {
+        let position = index % playerPalette.count
+        let dark: UIColor
+        switch position {
+        case 0: return highContrast ? brandTintHighContrast : brandTint
+        // Teal, lifted with Increase Contrast to hold 3:1 on the winner's highlighted row
+        case 2 where highContrast: dark = UIColor(red: 0.000, green: 0.647, blue: 0.471, alpha: 1)
+        case 3: dark = UIColor(red: 0.902, green: 0.400, blue: 0.000, alpha: 1) // Vermillion, lifted
+        case 4: dark = UIColor(red: 0.000, green: 0.573, blue: 0.894, alpha: 1) // Blue, lifted
+        default: dark = UIColor(playerColor(at: position))
+        }
+        return adaptive(light: UIColor(playerColor(at: position, highContrast: true)), dark: dark)
+    }
+}
+
+// MARK: - Avatar ring
+
+extension View {
+    /// Outlines a filled player avatar in dark mode with Increase Contrast, where
+    /// the high-contrast fills (tuned against white) sink into the card.
+    func avatarRing(at index: Int, isFilled: Bool = true, lineWidth: CGFloat = 1.5) -> some View {
+        modifier(AvatarRing(index: index, isFilled: isFilled, lineWidth: lineWidth))
+    }
+}
+
+private struct AvatarRing: ViewModifier {
+    let index: Int
+    let isFilled: Bool
+    let lineWidth: CGFloat
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if isFilled && colorScheme == .dark && colorSchemeContrast == .increased {
+                Circle()
+                    .strokeBorder(Theme.playerLine(at: index, highContrast: true), lineWidth: lineWidth)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 

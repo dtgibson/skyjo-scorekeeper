@@ -57,23 +57,41 @@ final class GameSession: ObservableObject {
         }.sorted { $0.total < $1.total }
     }
 
-    var isGameOver: Bool { standings.contains { $0.total >= Self.bustThreshold } }
+    var isGameOver: Bool { Self.isGameOver(standings) }
 
-    var winners: [Player] {
-        guard isGameOver, let minimum = standings.first?.total else { return [] }
+    private static func isGameOver(_ standings: [PlayerStanding]) -> Bool {
+        standings.contains { $0.total >= bustThreshold }
+    }
+
+    /// How the game stands, from a single pass over the rounds. A screen that
+    /// needs more than one of these reads `outcome` once.
+    struct Outcome {
+        let standings: [PlayerStanding]
+        /// Empty until the game is over.
+        let winners: [Player]
+        /// True when two or more players tied on the lowest total and the
+        /// final-round tiebreaker produced a single winner.
+        let wasTieBroken: Bool
+    }
+
+    var outcome: Outcome {
+        let standings = standings
+        guard Self.isGameOver(standings), let minimum = standings.first?.total else {
+            return Outcome(standings: standings, winners: [], wasTieBroken: false)
+        }
         let tied = standings.filter { $0.total == minimum }
-        if tied.count == 1 { return tied.map(\.player) }
         let minLast = tied.compactMap(\.lastRoundScore).min()
-        return tied.filter { $0.lastRoundScore == minLast }.map(\.player)
+        let winners = tied.filter { $0.lastRoundScore == minLast }.map(\.player)
+        return Outcome(
+            standings: standings,
+            winners: winners,
+            wasTieBroken: tied.count > 1 && winners.count == 1
+        )
     }
 
-    /// True when two or more players tied on the lowest total and the
-    /// final-round tiebreaker produced a single winner.
-    var wasTieBroken: Bool {
-        guard isGameOver, let minimum = standings.first?.total else { return false }
-        let tiedOnTotal = standings.filter { $0.total == minimum }.count
-        return tiedOnTotal > 1 && winners.count == 1
-    }
+    var winners: [Player] { outcome.winners }
+
+    var wasTieBroken: Bool { outcome.wasTieBroken }
 
     /// The doubling rule, in one place: a round-ender's positive score
     /// doubles unless it is strictly lower than every other score.

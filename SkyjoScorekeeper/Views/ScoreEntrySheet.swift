@@ -272,7 +272,7 @@ struct ScoreEntrySheet: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
@@ -307,7 +307,7 @@ struct ScoreEntrySheet: View {
             }
 
             chips(style: style)
-                .background(Color(.systemBackground))
+                .background(Theme.card)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
@@ -568,7 +568,7 @@ private struct ScoreInputRow: View {
     private var highContrast: Bool { colorSchemeContrast == .increased }
 
     private var activeBrand: Color {
-        highContrast ? Theme.brandHighContrast : Theme.brand
+        highContrast ? Theme.brandTintHighContrast : Theme.brandTint
     }
 
     private var scoreColor: Color {
@@ -586,6 +586,7 @@ private struct ScoreInputRow: View {
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.playerTextColor(at: colorIndex, highContrast: highContrast))
                 }
+                .avatarRing(at: colorIndex)
                 .accessibilityHidden(true)
 
             Text(player.trimmedName)
@@ -596,7 +597,7 @@ private struct ScoreInputRow: View {
             if let doubled = doubledValue {
                 Text(verbatim: "×2 → \(doubled)")
                     .font(.system(.footnote, design: .rounded, weight: .medium))
-                    .foregroundStyle(Color(.systemOrange))
+                    .foregroundStyle(highContrast ? Theme.cautionTextHighContrast : Theme.cautionText)
                     .transition(.opacity.combined(with: .scale(scale: 0.85)))
                     .accessibilityHidden(true)
             }
@@ -667,6 +668,14 @@ private struct SkyjoChip: View {
         Theme.playerColor(at: colorIndex, highContrast: highContrast)
     }
 
+    private var playerTint: Color {
+        Theme.playerTint(at: colorIndex, highContrast: highContrast)
+    }
+
+    private var playerLine: Color {
+        Theme.playerLine(at: colorIndex, highContrast: highContrast)
+    }
+
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 6) {
@@ -682,10 +691,11 @@ private struct SkyjoChip: View {
                                     : Color(.secondaryLabel)
                             )
                     }
+                    .avatarRing(at: colorIndex, isFilled: isSelected, lineWidth: 1)
                     .accessibilityHidden(true)
                 Text(player.trimmedName)
                     .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    .foregroundStyle(isSelected ? playerColor : Color(.label))
+                    .foregroundStyle(Color(.label))
                     .lineLimit(1)
             }
             .padding(.horizontal, 12)
@@ -693,11 +703,11 @@ private struct SkyjoChip: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(isSelected ? playerColor.opacity(0.1) : Color(.secondarySystemFill))
+                    .fill(isSelected ? playerTint.opacity(0.1) : Color(.secondarySystemFill))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(isSelected ? playerColor : Color.clear, lineWidth: 1.5)
+                    .strokeBorder(isSelected ? playerLine : Color.clear, lineWidth: 1.5)
             )
         }
         .buttonStyle(.plain)

@@ -186,6 +186,7 @@ final class GameSessionTests: XCTestCase {
         let winners = session.winners
         XCTAssertEqual(winners.count, 1)
         XCTAssertEqual(winners[0].name, "Alice", "Alice had lower last-round score (8 vs 12)")
+        XCTAssertEqual(session.outcome.standings.map(\.player.id), session.standings.map(\.player.id))
     }
 
     func testTiedWinnersWhenLastRoundAlsoTied() {

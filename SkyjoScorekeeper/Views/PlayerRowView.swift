@@ -30,6 +30,7 @@ struct PlayerRowView: View {
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(avatarTextColor)
                 }
+                .avatarRing(at: colorIndex, isFilled: isFilled)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isFilled)
                 .accessibilityHidden(true)
 
@@ -68,13 +69,14 @@ struct PlayerRowView: View {
     }
 
     private var avatarFill: Color {
-        let base = Theme.playerColor(at: colorIndex, highContrast: highContrast)
-        return isFilled ? base : base.opacity(0.15)
+        isFilled
+            ? Theme.playerColor(at: colorIndex, highContrast: highContrast)
+            : Theme.playerTint(at: colorIndex, highContrast: highContrast).opacity(0.15)
     }
 
     private var avatarTextColor: Color {
         isFilled
             ? Theme.playerTextColor(at: colorIndex, highContrast: highContrast)
-            : Theme.playerColor(at: colorIndex, highContrast: highContrast)
+            : Theme.playerLine(at: colorIndex, highContrast: highContrast)
     }
 }

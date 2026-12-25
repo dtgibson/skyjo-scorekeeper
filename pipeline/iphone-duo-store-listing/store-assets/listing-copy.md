@@ -1,4 +1,4 @@
-# Listing copy — Scorekeeper for Skyjo 1.7.1
+# Listing copy — Scorekeeper for Skyjo 1.7.2
 
 The exact text to enter in App Store Connect, English (U.S.). Copy each block as it stands.
 Source: the approved design (`design-refinement.md` and the "Text" section of `design.html`).
@@ -12,7 +12,15 @@ Character counts were measured on the text below.
 Keep score for Skyjo without the paper. Tap in each round, see who's winning, and the doubling rule is handled for you. Free, no ads, no account.
 ```
 
-## Change with version 1.7.1
+## Change with version 1.7.2
+
+### What's New in This Version (120 characters)
+
+```
+Easier to read. Dark mode has brighter titles and clearer cards, and small green and amber text is darker in light mode.
+```
+
+## Changed with version 1.7.1 (superseded by the 1.7.2 text above)
 
 ### What's New in This Version (112 characters)
 

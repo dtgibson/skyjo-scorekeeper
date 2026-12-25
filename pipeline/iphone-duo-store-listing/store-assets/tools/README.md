@@ -1,7 +1,12 @@
 # Store asset tools
 
 How the 1.7.1 App Store screenshots and product page header were made, so they can be made
-again. Everything here runs on a Mac with Xcode 27.1 at `/Applications/Xcode.app`.
+again. Everything here runs on a Mac with Xcode 27.2 at `/Applications/Xcode.app`.
+
+**Retaken for 1.7.2 (Xcode 27.2, same simulators and iOS versions):** the standings, score entry
+and setup shots in all four sets, the dark standings shot, and both product page headers. Only
+colors changed. The four final standings shots were retaken too and came out pixel-identical, so
+they stay as they were.
 
 | Path | What it is |
 |---|---|
@@ -57,6 +62,9 @@ real source.**
    three Wi-Fi bars; it reboots the simulator), then install the app with
    `xcrun simctl install <udid> /tmp/skyjo-demo-dd/Build/Products/Debug-iphonesimulator/SkyjoScorekeeper.app`.
    Re-run `capture/statusbar.sh <udid>` after any later reboot.
+   Boot a new simulator before running `prep-sim.sh`: on one that is shut down the 12-hour clock
+   setting fails and the shots show "09:41". If an iPhone shot shows the home indicator (the rest
+   of the set has none), erase the simulator, prepare it again and retake.
 3. Capture:
    - iPhone and iPad: `capture/capture.sh <udid> board|entry|win|setup out.png`. For the
      dark shot, `xcrun simctl ui <udid> appearance dark` first.

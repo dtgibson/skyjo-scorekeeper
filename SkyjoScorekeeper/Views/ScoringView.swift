@@ -15,7 +15,7 @@ struct ScoringView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var roundHeadingFontSize: CGFloat = 34
 
     private var activeBrand: Color {
-        colorSchemeContrast == .increased ? Theme.brandHighContrast : Theme.brand
+        colorSchemeContrast == .increased ? Theme.brandTintHighContrast : Theme.brandTint
     }
 
     init(session: GameSession, onNewGame: @escaping ([Player]?) -> Void) {
@@ -213,7 +213,7 @@ struct ScoringView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
@@ -258,6 +258,7 @@ private struct StandingRowView: View {
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.playerTextColor(at: colorIndex, highContrast: highContrast))
                 }
+                .avatarRing(at: colorIndex)
 
             Text(standing.player.trimmedName)
                 .font(.system(.body, design: .rounded))
@@ -266,7 +267,7 @@ private struct StandingRowView: View {
             if showLeaderIndicator {
                 Image(systemName: "crown.fill")
                     .font(.system(.caption2))
-                    .foregroundStyle(Color(.systemGreen))
+                    .foregroundStyle(highContrast ? Theme.positiveTextHighContrast : Theme.positiveText)
                     .opacity(standing.isLeader ? 1 : 0)
                     .accessibilityHidden(true)
             }
@@ -294,7 +295,7 @@ private struct StandingRowView: View {
     private var totalColor: Color {
         switch scoreStatus {
         case .bust: return Color(.systemRed)
-        case .approaching: return Color(.systemOrange)
+        case .approaching: return highContrast ? Theme.cautionTextHighContrast : Theme.cautionText
         case .normal: return Color.primary
         }
     }

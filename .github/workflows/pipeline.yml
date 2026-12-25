@@ -6,17 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   quality:
     # Xcode 27 image. If this preview image proves flaky, fall back to macos-26.
     runs-on: xcode-27
     env:
-      # The app ships on Xcode 27.1 (iPhone Duo's ReservedRegion API is 27.1-only),
-      # but this image still defaults to 27.0. Select 27.1 for this job only;
-      # delete this once the xcode-27 image's default Xcode is 27.1 or later.
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      # Build with the Xcode the app ships with (27.2), not the image's default
+      # (27.1). Update this path whenever the shipping Xcode changes.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Build and Test
         run: |

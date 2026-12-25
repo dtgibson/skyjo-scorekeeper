@@ -3,16 +3,25 @@ import SwiftUI
 struct WinView: View {
     let session: GameSession
     let onNewGame: ([Player]?) -> Void
+    /// Worked out once per update from the scoreboard, not once per row.
+    private let outcome: GameSession.Outcome
 
     @State private var arrangement = Arrangement()
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     @ScaledMetric(relativeTo: .title) private var headlineFontSize: CGFloat = 28
     @ScaledMetric(relativeTo: .title2) private var compactHeadlineFontSize: CGFloat = 24
 
     private var activeBrand: Color {
-        colorSchemeContrast == .increased ? Theme.brandHighContrast : Theme.brand
+        colorSchemeContrast == .increased ? Theme.brandTintHighContrast : Theme.brandTint
+    }
+
+    init(session: GameSession, onNewGame: @escaping ([Player]?) -> Void) {
+        self.session = session
+        self.onNewGame = onNewGame
+        self.outcome = session.outcome
     }
 
     /// What the win screen arranges itself by, read from the space it's given.
@@ -136,7 +145,7 @@ struct WinView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            if session.wasTieBroken {
+            if outcome.wasTieBroken {
                 tieBrokenNote
                     .multilineTextAlignment(.center)
             }
@@ -161,7 +170,7 @@ struct WinView: View {
                     .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(.secondary)
 
-                if session.wasTieBroken {
+                if outcome.wasTieBroken {
                     tieBrokenNote
                 }
             }
@@ -190,21 +199,21 @@ struct WinView: View {
                 .padding(.horizontal, 6)
                 .accessibilityAddTraits(.isHeader)
 
-            let standings = session.standings
+            let standings = outcome.standings
             VStack(spacing: 0) {
                 ForEach(Array(standings.enumerated()), id: \.element.player.id) { index, standing in
                     FinalRankRow(
                         standing: standing,
                         rank: index + 1,
                         colorIndex: colorIndex(for: standing.player),
-                        isWinner: session.winners.contains(where: { $0.id == standing.player.id })
+                        isWinner: outcome.winners.contains(where: { $0.id == standing.player.id })
                     )
                     if index < standings.count - 1 {
                         Divider().padding(.leading, 64)
                     }
                 }
             }
-            .background(Color(.systemBackground))
+            .background(Theme.card)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
         }
@@ -283,7 +292,7 @@ struct WinView: View {
                     .frame(minHeight: 52)
                     .background(
                         RoundedRectangle(cornerRadius: 16)
-                            .fill(activeBrand.opacity(0.10))
+                            .fill(activeBrand.opacity(colorScheme == .dark ? 0.20 : 0.10))
                     )
                     .contentShape(RoundedRectangle(cornerRadius: 16))
             }
@@ -294,13 +303,13 @@ struct WinView: View {
     // MARK: - Computed strings
 
     private var winnerEmoji: String {
-        let winners = session.winners
+        let winners = outcome.winners
         if winners.isEmpty { return "🏆" }
         return winners.count > 1 ? "🤝" : "🏆"
     }
 
     private var winnerHeadline: String {
-        let winners = session.winners
+        let winners = outcome.winners
         if winners.isEmpty { return String(localized: "Game Over") }
         if winners.count == 1 { return String(localized: "\(winners[0].trimmedName) Wins!") }
         let names = winners.map(\.trimmedName)
@@ -362,6 +371,7 @@ private struct FinalRankRow: View {
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(Theme.playerTextColor(at: colorIndex, highContrast: highContrast))
                 }
+                .avatarRing(at: colorIndex)
 
             Text(standing.player.trimmedName)
                 .font(.system(.body, design: .rounded))
@@ -378,7 +388,7 @@ private struct FinalRankRow: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 62)
-        .background(isWinner ? (highContrast ? Theme.brandHighContrast : Theme.brand).opacity(0.18) : Color.clear)
+        .background(isWinner ? (highContrast ? Theme.brandTintHighContrast : Theme.brandTint).opacity(0.18) : Color.clear)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rankAccessibilityLabel)
     }
